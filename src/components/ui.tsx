@@ -39,7 +39,7 @@ export function Pnl({ value, className = "" }: { value: number; className?: stri
 
 export function Segmented<T extends string>({ value, options, onChange }: {
   value: T;
-  options: { value: T; label: string }[];
+  options: { value: T; label: string; activeClass?: string }[];
   onChange: (v: T) => void;
 }) {
   return (
@@ -49,7 +49,7 @@ export function Segmented<T extends string>({ value, options, onChange }: {
           key={o.value}
           type="button"
           onClick={() => onChange(o.value)}
-          className={`flex-1 whitespace-nowrap px-3 py-2 ${value === o.value ? "bg-emerald-600 text-white" : "bg-white text-slate-600"}`}
+          className={`flex-1 whitespace-nowrap px-3 py-2 ${value === o.value ? (o.activeClass ?? "bg-emerald-600 text-white") : "bg-white text-slate-600"}`}
         >
           {o.label}
         </button>

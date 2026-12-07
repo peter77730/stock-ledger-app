@@ -38,9 +38,9 @@ export function Calculator({ data, update, q, goLoans }: {
 
   return (
     <div className="space-y-4">
-      <section className="rounded-2xl bg-emerald-700 p-5 text-white shadow">
+      <section className="rounded-2xl bg-rose-600 p-5 text-white shadow">
         <div className="text-sm opacity-80">可用金額</div>
-        <div className={`mt-1 text-4xl font-bold tabular-nums ${available < 0 ? "text-rose-200" : ""}`}>
+        <div className={`mt-1 text-4xl font-bold tabular-nums ${available < 0 ? "text-amber-200" : ""}`}>
           {money(available)}
         </div>
         <div className="mt-2 text-xs opacity-75">

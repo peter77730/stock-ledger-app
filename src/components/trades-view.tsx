@@ -68,7 +68,7 @@ function TradeForm({ initial, onSave, onCancel, onDelete }: {
             value={sign}
             onChange={setSign}
             options={[
-              { value: "gain", label: "獲利" },
+              { value: "gain", label: "獲利", activeClass: "bg-rose-600 text-white" },
               { value: "loss", label: "虧損" },
             ]}
           />

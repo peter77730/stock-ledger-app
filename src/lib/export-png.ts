@@ -23,7 +23,7 @@ const C = {
 type Row = { left: string; leftSub?: string; right: string; rightSub?: string; rightColor?: string };
 type Block =
   | { kind: "title"; text: string; sub: string }
-  | { kind: "stats"; items: { label: string; value: string }[] }
+  | { kind: "stats"; items: { label: string; value: string; color?: string }[] }
   | { kind: "list"; title: string; total: string; rows: Row[]; empty: string };
 
 const ROW_H = 92;
@@ -35,10 +35,10 @@ function blockHeight(b: Block) {
   return HEAD_H + Math.max(1, b.rows.length) * ROW_H + 24;
 }
 
-function loanRows(list: LoanEntry[]): Row[] {
+function loanRows(list: LoanEntry[], color?: string): Row[] {
   return [...list]
     .sort((a, b) => b.date.localeCompare(a.date))
-    .map((l) => ({ left: l.item, leftSub: [l.date, l.note].filter(Boolean).join("　"), right: money(l.amount) }));
+    .map((l) => ({ left: l.item, leftSub: [l.date, l.note].filter(Boolean).join("　"), right: money(l.amount), rightColor: color }));
 }
 
 export function buildLoanReport(data: AppData, quotes: Record<string, Quote>): HTMLCanvasElement {
@@ -66,13 +66,13 @@ export function buildLoanReport(data: AppData, quotes: Record<string, Quote>): H
     {
       kind: "stats",
       items: [
-        { label: "收入合計", value: money(s.income) },
+        { label: "收入合計", value: money(s.income), color: C.up },
         { label: "支出合計", value: money(s.expense) },
         { label: "結餘", value: money(s.balance) },
       ],
     },
     { kind: "list", title: "ETF 持股（損益已扣賣出費稅）", total: data.etfs.some((e) => quotes[e.code]?.price != null) ? `${etfPnl > 0 ? "+" : ""}${money(etfPnl)}` : "—", rows: etfRows, empty: "沒有持股" },
-    { kind: "list", title: "收入明細", total: `+${money(s.income)}`, rows: loanRows(data.loans.filter((l) => l.kind === "income")), empty: "沒有紀錄" },
+    { kind: "list", title: "收入明細", total: `+${money(s.income)}`, rows: loanRows(data.loans.filter((l) => l.kind === "income"), C.up), empty: "沒有紀錄" },
     { kind: "list", title: "支出明細", total: `−${money(s.expense)}`, rows: loanRows(data.loans.filter((l) => l.kind === "expense")), empty: "沒有紀錄" },
   ];
 
@@ -114,12 +114,12 @@ export function buildLoanReport(data: AppData, quotes: Record<string, Quote>): H
         const x = PAD + 40 + i * (cw + 24);
         card(x, y + 28, cw, h - 56, "#f8fafc");
         text(it.label, x + 24, y + 64, 24, C.sub);
-        text(it.value, x + 24, y + 112, 36, C.text, { bold: true, maxWidth: cw - 48 });
+        text(it.value, x + 24, y + 112, 36, it.color ?? C.text, { bold: true, maxWidth: cw - 48 });
       });
     } else {
       card(PAD, y, inner, h);
       text(b.title, PAD + 40, y + 52, 32, C.text, { bold: true });
-      text(b.total, W - PAD - 40, y + 52, 30, C.text, { bold: true, align: "right" });
+      text(b.total, W - PAD - 40, y + 52, 30, b.title === "收入明細" ? C.up : C.text, { bold: true, align: "right" });
       let ry = y + HEAD_H;
       if (b.rows.length === 0) text(b.empty, PAD + 40, ry + ROW_H / 2, 26, C.sub);
       b.rows.forEach((r, i) => {

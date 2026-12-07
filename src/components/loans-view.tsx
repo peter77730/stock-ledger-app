@@ -41,7 +41,7 @@ function LoanForm({ initial, onSave, onCancel, onDelete }: {
         value={kind}
         onChange={setKind}
         options={[
-          { value: "income", label: "收入（＋）" },
+          { value: "income", label: "收入（＋）", activeClass: "bg-rose-600 text-white" },
           { value: "expense", label: "支出（−）" },
         ]}
       />
@@ -180,7 +180,7 @@ function LoanList({ kind, title, total, data, update }: {
     <Card
       title={title}
       action={
-        <span className="text-sm font-semibold tabular-nums text-slate-700">
+        <span className={`text-sm font-semibold tabular-nums ${kind === "income" ? "text-rose-600" : "text-slate-700"}`}>
           {kind === "income" ? "+" : "−"}
           {money(total)}
         </span>
@@ -220,7 +220,9 @@ function LoanList({ kind, title, total, data, update }: {
                       {l.note && `　${l.note}`}
                     </div>
                   </div>
-                  <span className="font-medium tabular-nums text-slate-800">{money(l.amount)}</span>
+                  <span className={`font-medium tabular-nums ${kind === "income" ? "text-rose-600" : "text-slate-800"}`}>
+                    {money(l.amount)}
+                  </span>
                 </button>
               </li>
             ),
@@ -277,7 +279,7 @@ export function LoansView({ data, update, q }: { data: AppData; update: Update; 
       >
         <div className="grid grid-cols-3 gap-2">
           <Stat label="收入合計">
-            <span className="tabular-nums">{money(s.income)}</span>
+            <span className="tabular-nums text-rose-600">{money(s.income)}</span>
           </Stat>
           <Stat label="支出合計">
             <span className="tabular-nums">{money(s.expense)}</span>
