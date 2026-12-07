@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { estimateSell, type FeeSettings } from "@/lib/fees";
 import { money, price as fmtPrice, sharesLabel } from "@/lib/format";
-import type { Holding } from "@/lib/google";
+import type { Holding } from "@/lib/types";
 import { PRICE_TYPE_LABEL, type Quote } from "@/lib/quote-types";
 
 export function HoldingRow({
@@ -38,7 +38,7 @@ export function HoldingRow({
             {quote?.name || holding.name} <span className="text-sm text-slate-400">{holding.code}</span>
           </div>
           <div className="text-xs text-slate-500">
-            {sharesLabel(holding.shares)}
+            {holding.shares > 0 ? sharesLabel(holding.shares) : <span className="text-amber-600">請點這裡輸入股數</span>}
             {p !== null && quote?.priceType && (
               <>
                 　{PRICE_TYPE_LABEL[quote.priceType]} {fmtPrice(p)}
@@ -47,7 +47,7 @@ export function HoldingRow({
           </div>
         </div>
         <div className="text-right tabular-nums">
-          {est ? (
+          {est && holding.shares > 0 ? (
             <>
               <div className="font-semibold text-slate-800">{money(est.net)}</div>
               <div className="text-xs text-slate-400">
@@ -55,7 +55,7 @@ export function HoldingRow({
               </div>
             </>
           ) : (
-            <div className="text-sm text-slate-400">取得報價中</div>
+            <div className="text-sm text-slate-400">{holding.shares > 0 ? "取得報價中" : "—"}</div>
           )}
         </div>
       </button>

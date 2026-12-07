@@ -1,5 +1,5 @@
-import { Calculator } from "@/components/calculator";
+import { AppShell } from "@/components/app-shell";
 
 export default function Page() {
-  return <Calculator />;
+  return <AppShell />;
 }
