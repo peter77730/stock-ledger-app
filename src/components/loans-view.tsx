@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { exportLoanPng } from "@/lib/export-png";
 import { estimateSell } from "@/lib/fees";
 import { money, price as fmtPrice, sharesLabel } from "@/lib/format";
 import { loanSummary } from "@/lib/stats";
@@ -237,6 +238,7 @@ function LoanList({ kind, title, total, data, update }: {
 
 export function LoansView({ data, update, q }: { data: AppData; update: Update; q: QuotesState }) {
   const [editingEtf, setEditingEtf] = useState<string | null>(null);
+  const [exporting, setExporting] = useState(false);
   const s = loanSummary(data.loans);
 
   const etfRows = data.etfs.map((e) => {
@@ -251,7 +253,28 @@ export function LoansView({ data, update, q }: { data: AppData; update: Update; 
 
   return (
     <div className="space-y-4">
-      <Card title="貸款收支">
+      <Card
+        title="貸款收支"
+        action={
+          <button
+            type="button"
+            disabled={exporting}
+            onClick={async () => {
+              setExporting(true);
+              try {
+                await exportLoanPng(data, q.quotes);
+              } catch (e) {
+                alert(e instanceof Error ? e.message : "匯出失敗");
+              } finally {
+                setExporting(false);
+              }
+            }}
+            className="rounded-lg bg-slate-100 px-3 py-1.5 text-sm text-slate-700 disabled:text-slate-300"
+          >
+            {exporting ? "產生中…" : "匯出 PNG"}
+          </button>
+        }
+      >
         <div className="grid grid-cols-3 gap-2">
           <Stat label="收入合計">
             <span className="tabular-nums">{money(s.income)}</span>
