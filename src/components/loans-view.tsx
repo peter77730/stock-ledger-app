@@ -162,13 +162,82 @@ function EtfForm({ initial, onSave, onCancel, onDelete }: {
   );
 }
 
-export function LoansView({ data, update, q }: { data: AppData; update: Update; q: QuotesState }) {
-  const [editingLoan, setEditingLoan] = useState<string | null>(null);
-  const [editingEtf, setEditingEtf] = useState<string | null>(null);
+/** 收入或支出明細（各自分開列出） */
+function LoanList({ kind, title, total, data, update }: {
+  kind: LoanEntry["kind"];
+  title: string;
+  total: number;
+  data: AppData;
+  update: Update;
+}) {
+  const [editing, setEditing] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
+  const list = data.loans.filter((l) => l.kind === kind).sort((a, b) => b.date.localeCompare(a.date));
+  const visible = showAll ? list : list.slice(0, 10);
+
+  return (
+    <Card
+      title={title}
+      action={
+        <span className="text-sm font-semibold tabular-nums text-slate-700">
+          {kind === "income" ? "+" : "−"}
+          {money(total)}
+        </span>
+      }
+    >
+      {list.length === 0 ? (
+        <p className="py-2 text-sm text-slate-400">還沒有紀錄</p>
+      ) : (
+        <ul className="divide-y divide-slate-100">
+          {visible.map((l) =>
+            editing === l.id ? (
+              <li key={l.id} className="py-3">
+                <LoanForm
+                  initial={l}
+                  onCancel={() => setEditing(null)}
+                  onDelete={() => {
+                    update((d) => ({ ...d, loans: d.loans.filter((x) => x.id !== l.id) }));
+                    setEditing(null);
+                  }}
+                  onSave={(nl) => {
+                    update((d) => ({ ...d, loans: d.loans.map((x) => (x.id === l.id ? nl : x)) }));
+                    setEditing(null);
+                  }}
+                />
+              </li>
+            ) : (
+              <li key={l.id}>
+                <button
+                  type="button"
+                  onClick={() => setEditing(l.id)}
+                  className="flex w-full items-center justify-between gap-3 py-2.5 text-left"
+                >
+                  <div>
+                    <div className="text-slate-800">{l.item}</div>
+                    <div className="text-xs text-slate-400">
+                      {l.date}
+                      {l.note && `　${l.note}`}
+                    </div>
+                  </div>
+                  <span className="font-medium tabular-nums text-slate-800">{money(l.amount)}</span>
+                </button>
+              </li>
+            ),
+          )}
+        </ul>
+      )}
+      {list.length > 10 && (
+        <button type="button" onClick={() => setShowAll((v) => !v)} className="w-full pt-3 text-sm text-emerald-700">
+          {showAll ? "收合" : `顯示全部 ${list.length} 筆`}
+        </button>
+      )}
+    </Card>
+  );
+}
+
+export function LoansView({ data, update, q }: { data: AppData; update: Update; q: QuotesState }) {
+  const [editingEtf, setEditingEtf] = useState<string | null>(null);
   const s = loanSummary(data.loans);
-  const loans = [...data.loans].sort((a, b) => b.date.localeCompare(a.date));
-  const visible = showAll ? loans : loans.slice(0, 15);
 
   const etfRows = data.etfs.map((e) => {
     const p = q.quotes[e.code]?.price ?? null;
@@ -279,57 +348,8 @@ export function LoansView({ data, update, q }: { data: AppData; update: Update; 
         <LoanForm onSave={(l) => update((d) => ({ ...d, loans: [...d.loans, l] }))} />
       </Card>
 
-      <Card title="收支明細">
-        {loans.length === 0 ? (
-          <p className="py-2 text-sm text-slate-400">還沒有紀錄</p>
-        ) : (
-          <ul className="divide-y divide-slate-100">
-            {visible.map((l) =>
-              editingLoan === l.id ? (
-                <li key={l.id} className="py-3">
-                  <LoanForm
-                    initial={l}
-                    onCancel={() => setEditingLoan(null)}
-                    onDelete={() => {
-                      update((d) => ({ ...d, loans: d.loans.filter((x) => x.id !== l.id) }));
-                      setEditingLoan(null);
-                    }}
-                    onSave={(nl) => {
-                      update((d) => ({ ...d, loans: d.loans.map((x) => (x.id === l.id ? nl : x)) }));
-                      setEditingLoan(null);
-                    }}
-                  />
-                </li>
-              ) : (
-                <li key={l.id}>
-                  <button
-                    type="button"
-                    onClick={() => setEditingLoan(l.id)}
-                    className="flex w-full items-center justify-between gap-3 py-2.5 text-left"
-                  >
-                    <div>
-                      <div className="text-slate-800">{l.item}</div>
-                      <div className="text-xs text-slate-400">
-                        {l.date}
-                        {l.note && `　${l.note}`}
-                      </div>
-                    </div>
-                    <span className={`tabular-nums font-medium ${l.kind === "income" ? "text-slate-800" : "text-slate-500"}`}>
-                      {l.kind === "income" ? "+" : "−"}
-                      {money(l.amount)}
-                    </span>
-                  </button>
-                </li>
-              ),
-            )}
-          </ul>
-        )}
-        {loans.length > 15 && (
-          <button type="button" onClick={() => setShowAll((v) => !v)} className="w-full pt-3 text-sm text-emerald-700">
-            {showAll ? "收合" : `顯示全部 ${loans.length} 筆`}
-          </button>
-        )}
-      </Card>
+      <LoanList kind="income" title="收入明細" total={s.income} data={data} update={update} />
+      <LoanList kind="expense" title="支出明細" total={s.expense} data={data} update={update} />
     </div>
   );
 }
