@@ -57,6 +57,7 @@ export function SettingsView({ data, update, status, login, logout }: {
           <MoneyInput
             label="手續費折扣"
             hint="1＝不打折，0.6＝6 折"
+            decimal
             value={s.feeDiscount}
             onChange={(v) => update((d) => ({ ...d, settings: { ...d.settings, feeDiscount: v > 0 && v <= 1 ? v : 1 } }))}
           />
